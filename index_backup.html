@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Burguer &amp; Friends — Carta · Laredo, Cantabria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ── TOKENS ──────────────────────────────────── */
+    :root {
+      --bg:         #0c0c0c;
+      --surface:    #181818;
+      --surface2:   #222;
+      --accent:     #F5A623;
+      --accent-dim: rgba(245,166,35,0.12);
+      --green:      #5B9A6B;
+      --text:       #F0EDE8;
+      --muted:      #888;
+      --border:     rgba(245,166,35,0.22);
+      --ease:       cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      /* ── Circular gallery vars (read by JS) ────── */
+      --cr: 480px;   /* ring radius          */
+      --cw: 260px;   /* card width           */
+      --ch: 340px;   /* card height          */
+    }
+    @media (max-width:1200px) { :root { --cr:380px; --cw:240px; --ch:310px; } }
+    @media (max-width: 900px) { :root { --cr:280px; --cw:205px; --ch:265px; } }
+    @media (max-width: 600px) { :root { --cr:215px; --cw:172px; --ch:222px; } }
+    @media (max-width: 420px) { :root { --cr:175px; --cw:148px; --ch:192px; } }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ─────────────────────────────────────── */
+    .nav {
+      position: fixed; top:0; left:0; right:0; z-index:200;
+      padding: 14px 40px;
+      display: flex; align-items:center; justify-content:space-between;
+      background: rgba(12,12,12,0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.35s;
+    }
+    .nav.scrolled { background: rgba(12,12,12,0.97); }
+
+    .nav-brand {
+      display:flex; align-items:center; gap:12px;
+      text-decoration:none;
+    }
+    .nav-brand img {
+      width:40px; height:40px; border-radius:50%;
+      object-fit:cover;
+      border:2px solid var(--accent);
+    }
+    .nav-brand-name {
+      font-family:'Bangers', cursive;
+      font-size:1.45rem; letter-spacing:1.5px;
+      color:var(--accent);
+    }
+
+    .nav-links {
+      display:flex; gap:4px; list-style:none;
+    }
+    .nav-links a {
+      color:var(--text); text-decoration:none;
+      font-size:0.82rem; font-weight:700;
+      letter-spacing:0.08em; text-transform:uppercase;
+      padding:8px 18px; border-radius:30px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-links a:hover {
+      background:var(--accent-dim); color:var(--accent);
+    }
+
+    .nav-ig {
+      display:flex; align-items:center; gap:6px;
+      text-decoration:none; color:var(--muted);
+      font-size:0.82rem; font-weight:700;
+      transition: color 0.2s;
+    }
+    .nav-ig:hover { color:var(--accent); }
+    .nav-ig svg { width:18px; height:18px; flex-shrink:0; }
+
+    /* ── HERO ────────────────────────────────────── */
+    .hero {
+      min-height:100dvh;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center;
+      padding: 130px 24px 80px;
+      position:relative; overflow:hidden;
+    }
+    .hero-glow {
+      position:absolute; inset:0; pointer-events:none;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% -5%, rgba(245,166,35,0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 45% 35% at 15% 90%, rgba(91,154,107,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse 45% 35% at 85% 90%, rgba(245,166,35,0.05) 0%, transparent 55%);
+    }
+
+    .hero-logo {
+      width:150px; height:150px;
+      border-radius:50%; object-fit:cover;
+      border:3px solid var(--accent);
+      box-shadow:
+        0 0 0 8px rgba(245,166,35,0.07),
+        0 0 60px rgba(245,166,35,0.28),
+        0 0 120px rgba(245,166,35,0.1);
+      margin-bottom:36px;
+      position:relative; z-index:1;
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%,100% { box-shadow: 0 0 0 8px rgba(245,166,35,0.07), 0 0 60px rgba(245,166,35,0.28), 0 0 120px rgba(245,166,35,0.1); }
+      50%      { box-shadow: 0 0 0 12px rgba(245,166,35,0.12), 0 0 80px rgba(245,166,35,0.4), 0 0 160px rgba(245,166,35,0.15); }
+    }
+
+    .hero-eyebrow {
+      font-size:0.78rem; font-weight:700;
+      letter-spacing:0.35em; text-transform:uppercase;
+      color:var(--green);
+      margin-bottom:12px;
+      position:relative; z-index:1;
+    }
+
+    .hero-title {
+      font-family:'Bangers', cursive;
+      font-size: clamp(3.8rem, 11vw, 7.5rem);
+      line-height:0.93;
+      letter-spacing:3px;
+      background: linear-gradient(160deg, #fff 20%, var(--accent) 55%, #fff 80%);
+      background-size: 200% 200%;
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+      position:relative; z-index:1;
+      margin-bottom:6px;
+      animation: shine 6s linear infinite;
+    }
+    @keyframes shine {
+      0%   { background-position: 100% 0%; }
+      100% { background-position: -100% 0%; }
+    }
+
+    .hero-friends {
+      font-family:'Bangers', cursive;
+      font-size: clamp(1.4rem, 4vw, 2.4rem);
+      letter-spacing:6px;
+      color:var(--green);
+      margin-bottom:28px;
+      position:relative; z-index:1;
+    }
+
+    .hero-tagline {
+      font-size:1rem; font-weight:600;
+      color:var(--muted);
+      letter-spacing:0.12em; text-transform:uppercase;
+      margin-bottom:6px;
+      position:relative; z-index:1;
+    }
+    .hero-location {
+      font-size:0.88rem; color:var(--muted);
+      margin-bottom:52px;
+      position:relative; z-index:1;
+    }
+
+    .hero-cta {
+      display:inline-flex; align-items:center; gap:10px;
+      background:var(--accent); color:#111;
+      font-family:'Nunito', sans-serif;
+      font-weight:900; font-size:0.95rem;
+      letter-spacing:0.06em; text-transform:uppercase;
+      text-decoration:none;
+      padding:15px 36px; border-radius:50px;
+      position:relative; z-index:1;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .hero-cta:hover {
+      transform:translateY(-3px);
+      box-shadow:0 16px 40px rgba(245,166,35,0.45);
+    }
+    .hero-cta svg { width:18px; height:18px; }
+
+    .scroll-arrow {
+      position:absolute; bottom:36px; left:50%;
+      transform:translateX(-50%);
+      color:var(--muted); z-index:1;
+      animation:bounce-down 2.2s ease-in-out infinite;
+    }
+    @keyframes bounce-down {
+      0%,100% { transform:translateX(-50%) translateY(0); opacity:0.5; }
+      50%      { transform:translateX(-50%) translateY(8px); opacity:1; }
+    }
+    .scroll-arrow svg { width:26px; height:26px; }
+
+    /* ── SECTION SHARED ──────────────────────────── */
+    section { padding:100px 24px; }
+
+    .section-label {
+      display:block;
+      font-size:0.78rem; font-weight:700;
+      letter-spacing:0.3em; text-transform:uppercase;
+      color:var(--accent); margin-bottom:8px;
+    }
+    .section-title {
+      font-family:'Bangers', cursive;
+      font-size: clamp(2.6rem, 6vw, 4.5rem);
+      letter-spacing:2px; line-height:1;
+      margin-bottom:14px;
+    }
+    .section-bar {
+      width:56px; height:3px;
+      background:var(--accent); border-radius:2px;
+    }
+    .section-bar.centered { margin:0 auto; }
+
+    /* ── CAROUSEL SECTION ────────────────────────── */
+    #burguers { overflow:hidden; padding-bottom:80px; }
+
+    .carousel-header {
+      text-align:center; max-width:560px;
+      margin:0 auto 56px;
+    }
+    .carousel-header .section-bar { margin:16px auto 0; }
+    .carousel-header p { color:var(--muted); font-size:0.9rem; margin-top:14px; }
+
+    /* ── The 3D ring stage ──────────────────────── */
+    .carousel-stage {
+      position: relative;
+      /*
+        Height is the card height; we set overflow:visible so the
+        perspective-enlarged front card doesn't get clipped here —
+        the parent section clips at its overflow:hidden boundary.
+      */
+      height: var(--ch);
+      perspective: 2000px;
+      perspective-origin: 50% 50%;
+      overflow: visible;
+      margin: 0 auto 48px;
+    }
+
+    /* The rotating ring — its rotateY is driven by JS */
+    .carousel-track {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      touch-action: pan-y;
+    }
+
+    /* ── Cards ─────────────────────────────────── */
+    /* Base layout & visual style — JS sets each card's
+       fixed rotateY(angle) translateZ(radius) transform  */
+    .c-card {
+      position: absolute;
+      /* width/height injected by JS from CSS vars */
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      will-change: opacity;
+      /* No transition on transform (it's static); only opacity */
+      transition: opacity 0.25s linear;
+      user-select: none; -webkit-user-select: none;
+      backface-visibility: visible;
+    }
+    .c-card img {
+      display: block;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      pointer-events: none;
+    }
+    /* Mask residual Instagram header at top */
+    .c-card::before {
+      content: ''; position: absolute;
+      top:0; left:0; right:0; height:52px; z-index:1;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    .c-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.92) 0%,
+        rgba(0,0,0,0.4)  30%,
+        transparent      56%
+      );
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 18px;
+    }
+    .c-card-name {
+      font-family: 'Bangers', cursive;
+      font-size: 1.65rem; letter-spacing: 2px;
+      color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      line-height: 1; margin-bottom: 4px;
+    }
+    .c-card-price {
+      font-family: 'Bangers', cursive;
+      font-size: 1.3rem; letter-spacing: 1px;
+      color: var(--accent);
+    }
+    /* Golden ring on the active (front-facing) card */
+    .c-card-ring {
+      position: absolute; inset: -3px;
+      border-radius: 23px;
+      border: 3px solid transparent;
+      transition: border-color 0.35s;
+      pointer-events: none;
+    }
+    .c-card.active {
+      box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 60px rgba(245,166,35,0.25);
+    }
+    .c-card.active .c-card-ring { border-color: var(--accent); }
+
+    /* ── Controls ───────────────────────────────── */
+    .carousel-controls {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 24px;
+    }
+    .carousel-arrows { display: flex; gap: 12px; }
+    .arr {
+      width: 50px; height: 50px; border-radius: 50%;
+      border: 1.5px solid rgba(245,166,35,0.3);
+      background: var(--surface); color: var(--text);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .arr:hover {
+      border-color: var(--accent);
+      background: var(--accent-dim); color: var(--accent);
+      transform: scale(1.08);
+    }
+    .arr svg { width: 20px; height: 20px; pointer-events: none; }
+
+    .carousel-dots { display: flex; gap: 8px; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--surface2);
+      border: 1px solid rgba(255,255,255,0.15);
+      cursor: pointer;
+      transition: all 0.35s var(--ease);
+    }
+    .dot.on {
+      background: var(--accent); width: 26px;
+      border-radius: 4px; border-color: var(--accent);
+    }
+
+    /* ── Detail panel ────────────────────────────── */
+    .burger-detail {
+      max-width: 720px; margin: 48px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 40px 44px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 40px; align-items: center;
+      opacity: 0; transform: translateY(18px);
+      transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+    }
+    .burger-detail.show { opacity:1; transform:translateY(0); }
+    .d-name {
+      font-family:'Bangers', cursive;
+      font-size:2.6rem; letter-spacing:2px;
+      color:var(--accent); line-height:1;
+      margin-bottom:6px;
+    }
+    .d-sub {
+      font-size:0.78rem; font-weight:700;
+      letter-spacing:0.15em; text-transform:uppercase;
+      color:var(--green); margin-bottom:18px;
+    }
+    .d-desc {
+      font-size:0.92rem; color:rgba(240,237,232,0.78);
+      line-height:1.65; margin-bottom:24px;
+      max-width:420px;
+    }
+    .d-price {
+      font-family:'Bangers', cursive;
+      font-size:3.2rem; color:var(--accent); letter-spacing:1px;
+    }
+    .d-img {
+      width:160px; height:160px;
+      border-radius:16px; object-fit:cover;
+      object-position:center 15%;
+      border:2px solid var(--border);
+      flex-shrink:0;
+    }
+
+    /* ── RACIONES ────────────────────────────────── */
+    #raciones {
+      background:linear-gradient(to bottom, var(--bg) 0%, var(--surface) 50%, var(--bg) 100%);
+      position:relative;
+    }
+    #raciones::before {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23F5A623' fill-opacity='0.025'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .raciones-wrap {
+      max-width:1100px; margin:0 auto;
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:72px; align-items:start;
+      position:relative; z-index:1;
+    }
+    .raciones-left { position:sticky; top:110px; }
+    .raciones-left img {
+      width:100%; border-radius:22px;
+      border:1px solid var(--border);
+      box-shadow:0 28px 70px rgba(0,0,0,0.65);
+    }
+
+    .racion-list { display:flex; flex-direction:column; }
+    .racion-item {
+      display:flex; justify-content:space-between;
+      align-items:flex-start; gap:20px;
+      padding:22px 0;
+      border-bottom:1px solid rgba(255,255,255,0.055);
+    }
+    .racion-item:last-child { border-bottom:none; }
+    .ri-info { flex:1; }
+    .ri-name {
+      font-family:'Bangers', cursive;
+      font-size:1.35rem; letter-spacing:1px;
+      color:var(--text); line-height:1; margin-bottom:5px;
+    }
+    .ri-desc { font-size:0.84rem; color:var(--muted); line-height:1.5; }
+    .ri-price {
+      font-family:'Bangers', cursive;
+      font-size:1.5rem; letter-spacing:1px;
+      color:var(--accent); white-space:nowrap;
+      padding-top:1px;
+    }
+
+    /* ── OTROS ───────────────────────────────────── */
+    #otros { overflow:hidden; }
+    .otros-wrap { max-width:860px; margin:0 auto; }
+    .otros-feature {
+      border-radius:22px; overflow:hidden;
+      border:1px solid var(--border);
+      margin-bottom:48px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.55);
+    }
+    .otros-feature img { width:100%; display:block; }
+
+    .otros-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .otro-card {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:20px; padding:28px;
+      transition:transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s;
+    }
+    .otro-card:hover {
+      transform:translateY(-5px);
+      border-color:rgba(245,166,35,0.45);
+      box-shadow:0 24px 50px rgba(0,0,0,0.5), 0 0 30px rgba(245,166,35,0.1);
+    }
+    .otro-name {
+      font-family:'Bangers', cursive;
+      font-size:1.55rem; letter-spacing:1px;
+      line-height:1.1; margin-bottom:10px;
+    }
+    .otro-desc { font-size:0.86rem; color:var(--muted); line-height:1.55; margin-bottom:18px; }
+    .otro-price { font-family:'Bangers', cursive; font-size:2.2rem; color:var(--accent); letter-spacing:1px; }
+
+    /* ── FOOTER ──────────────────────────────────── */
+    footer {
+      background:var(--surface);
+      border-top:1px solid var(--border);
+      padding:64px 24px; text-align:center;
+    }
+    .footer-logo {
+      width:68px; height:68px; border-radius:50%;
+      object-fit:cover; border:2px solid var(--border);
+      display:block; margin:0 auto 20px;
+    }
+    .footer-brand { font-family:'Bangers', cursive; font-size:2rem; letter-spacing:2px; color:var(--accent); margin-bottom:6px; }
+    .footer-loc { color:var(--muted); font-size:0.88rem; margin-bottom:28px; }
+    .footer-ig {
+      display:inline-flex; align-items:center; gap:8px;
+      color:var(--text); text-decoration:none;
+      font-weight:700; font-size:0.88rem;
+      border:1px solid var(--border); padding:11px 22px; border-radius:30px;
+      transition:all 0.2s;
+    }
+    .footer-ig:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-dim); }
+    .footer-ig svg { width:18px; height:18px; }
+    .footer-copy { color:var(--muted); font-size:0.78rem; margin-top:44px; }
+
+    /* ── RESPONSIVE ──────────────────────────────── */
+    @media (max-width:900px) {
+      .nav { padding:14px 24px; }
+      .nav-links { display:none; }
+      section { padding:80px 20px; }
+      .burger-detail { grid-template-columns:1fr; padding:28px; }
+      .d-img { display:none; }
+      .d-desc { max-width:100%; }
+      .raciones-wrap { grid-template-columns:1fr; gap:40px; }
+      .raciones-left { position:static; }
+      .otros-grid { grid-template-columns:1fr; }
+    }
+    @media (max-width:480px) {
+      .nav-ig span { display:none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration:0.01ms !important;
+        transition-duration:0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────── -->
+<nav class="nav" id="mainNav">
+  <a href="#inicio" class="nav-brand">
+    <img src="logo.jpg" alt="Burguer &amp; Friends logo">
+    <span class="nav-brand-name">Burguer &amp; Friends</span>
+  </a>
+  <ul class="nav-links" role="list">
+    <li><a href="#burguers">Burguers</a></li>
+    <li><a href="#raciones">Raciones</a></li>
+    <li><a href="#otros">Otros</a></li>
+  </ul>
+  <a href="https://www.instagram.com/burguerfriends.laredo" target="_blank" rel="noopener noreferrer" class="nav-ig" aria-label="Instagram de Burguer and Friends">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5"/>
+      <circle cx="12" cy="12" r="4"/>
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+    </svg>
+    <span>@burguerfriends.laredo</span>
+  </a>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────── -->
+<section class="hero" id="inicio">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <img src="logo.jpg" alt="Burguer &amp; Friends" class="hero-logo">
+  <p class="hero-eyebrow">Laredo · Cantabria</p>
+  <h1 class="hero-title">Burguer<br>&amp; Friends</h1>
+  <p class="hero-friends">· La Pandilla Está Completa ·</p>
+  <p class="hero-tagline">Carne madurada de buey de Cantabria</p>
+  <p class="hero-location">Pan artesano de obrador local · @burguerfriends.laredo</p>
+  <a href="#burguers" class="hero-cta">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    Ver la Carta
+  </a>
+  <div class="scroll-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- ── BURGERS ───────────────────────────────────── -->
+<section id="burguers">
+  <div class="carousel-header">
+    <span class="section-label">Nuestras Especialidades</span>
+    <h2 class="section-title">Las Burguers</h2>
+    <p>Carne madurada de buey · Pan artesano de obrador de Cantabria</p>
+    <div class="section-bar centered"></div>
+  </div>
+
+  <!-- 3D ring stage -->
+  <div class="carousel-stage" id="cStage" role="region" aria-label="Carrusel de hamburguesas">
+    <div class="carousel-track" id="cTrack"></div>
+  </div>
+
+  <div class="carousel-controls">
+    <div class="carousel-arrows">
+      <button class="arr" id="prevBtn" aria-label="Hamburguesa anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="arr" id="nextBtn" aria-label="Hamburguesa siguiente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="carousel-dots" id="cDots" role="tablist" aria-label="Seleccionar hamburguesa"></div>
+  </div>
+
+  <div class="burger-detail" id="burgerDetail" aria-live="polite">
+    <div>
+      <div class="d-name"  id="dName"></div>
+      <div class="d-sub"   id="dSub"></div>
+      <div class="d-desc"  id="dDesc"></div>
+      <div class="d-price" id="dPrice"></div>
+    </div>
+    <img src="" alt="" class="d-img" id="dImg" loading="lazy">
+  </div>
+</section>
+
+<!-- ── RACIONES ──────────────────────────────────── -->
+<section id="raciones">
+  <div class="raciones-wrap">
+    <div class="raciones-left">
+      <span class="section-label">Para Compartir</span>
+      <h2 class="section-title">Raciones</h2>
+      <div class="section-bar" style="margin-bottom:28px;"></div>
+      <img src="raciones.jpg" alt="Raciones en Burguer &amp; Friends — menú completo" loading="lazy">
+    </div>
+    <div class="raciones-right">
+      <div class="racion-list" id="racionList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── OTROS ─────────────────────────────────────── -->
+<section id="otros">
+  <div class="otros-wrap">
+    <div style="text-align:center;margin-bottom:60px;">
+      <span class="section-label">Más Opciones</span>
+      <h2 class="section-title">Otros</h2>
+      <div class="section-bar centered" style="margin-top:14px;"></div>
+    </div>
+    <div class="otros-feature">
+      <img src="otros.jpg" alt="Hot Dog Chandler Bing y Nachos Oh My God" loading="lazy">
+    </div>
+    <div class="otros-grid" id="otrosGrid"></div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────── -->
+<footer>
+  <img src="logo.jpg" alt="Logo Burguer &amp; Friends" class="footer-logo" loading="lazy">
+  <p class="footer-brand">Burguer &amp; Friends</p>
+  <p class="footer-loc">Laredo, Cantabria</p>
+  <a href="https://www.instagram.com/burguerfriends.laredo" target="_blank" rel="noopener noreferrer" class="footer-ig">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5"/>
+      <circle cx="12" cy="12" r="4"/>
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+    </svg>
+    @burguerfriends.laredo
+  </a>
+  <p class="footer-copy">© 2026 Burguer &amp; Friends · Todos los derechos reservados</p>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════ */
+const burgers = [
+  { name:'BURGUER & FRIENDS', sub:'La Firma de la Casa',    price:'15,90€',
+    desc:'Pan Brioche o Rústico artesano. 180gr de carne madurada de buey de Cantabria. Chuleta de Sajonia, queso de Cantabria, cebolla Crispy, Salsa Barbacoa con Jack Daniels y nuestra salsa Burguer & Friends.',
+    img:'signature.jpg' },
+  { name:'JOEY',              sub:'Tres Proteínas',         price:'14,90€',
+    desc:'Pan Brioche o Rústico artesano. 180gr de carne madurada de buey de Cantabria. Relleno Reina pepiada (pollo desmechado, aguacate y mayonesa), Bacon y mayonesa Chipotle.',
+    img:'joey.jpg' },
+  { name:'MÓNICA',            sub:'La Chef de la Pandilla', price:'14,90€',
+    desc:'Pan Brioche o Rústico artesano. 180gr de carne madurada de buey de Cantabria. Queso Gorgonzola flameado, bacon caramelizado, cebolla Crispy y salsa Burger & Friends.',
+    img:'monica.jpg' },
+  { name:'ROSS',              sub:'El Paleontólogo',        price:'14,90€',
+    desc:'Pan Brioche o Rústico artesano. 180gr de carne madurada de buey de Cantabria. Bacon, queso Cheddar, queso Mozzarella, tomate, lechuga, cebolla Crispy y salsa Emmy casera.',
+    img:'ross.jpg' },
+  { name:'RACHEL',            sub:'Con Estilo Propio',      price:'15,90€',
+    desc:'Doble Smash de 180gr de carne madurada de buey de Cantabria. Croissant 100% Mantequilla de nuestro obrador. Tomate, lechuga, queso Cheddar y salsa Bigmac.',
+    img:'rachel.jpg' },
+  { name:'BROOKLYN CHICKEN',  sub:'Del East Side',          price:'14,90€',
+    desc:'180gr de pollo marinado y empanado de Cantabria. Bacon crispy, queso cheddar, tomate, lechuga y pepinillos. Salsa Bing con toques de limón y queso Philadelphia.',
+    img:'brooklyn.jpg' },
+  { name:'PHOEBE',            sub:'La Más Pura',            price:'9,90€',
+    desc:'Pan Rústico o Brioche de nuestro obrador de confianza en Cantabria. 180gr de carne madurada de buey de Cantabria. Queso Cheddar fundido.',
+    img:'phoebe.jpg' },
+];
+
+const raciones = [
+  { name:'Fajitas Central Perk',     price:'28€',  desc:'Tortillas de maíz, pollo, chilli con carne, cochinita pibil, guacamole, nata agria, pico de gallo y salsa de tomate verde.' },
+  { name:'Tequeños (8 uds)',          price:'10€',  desc:'Palitos de masa crujientes rellenos de queso fundido. Imposibles de comer de uno en uno.' },
+  { name:'Fingers de Pollo Caseros', price:'10€',  desc:'Tiras de pollo rebozadas al estilo casero, crujientes por fuera y jugosas por dentro.' },
+  { name:'Patatas Janice',           price:'7€',   desc:'Patatas fritas tradicionales caseras. ¡Oh, Dios mío!' },
+  { name:'Patatas F.R.I.E.N.D.S',   price:'10€',  desc:'Patatas fritas caseras con topping a elegir: pollo, carne picada o cochinita pibil, queso Cheddar fundido.' },
+  { name:'Patatas Pivot!',           price:'10€',  desc:'Patatas fritas caseras con bacon Crispy y queso Cheddar fundido.' },
+  { name:'Costillas BBQ',            price:'15€',  desc:'400gr de costilla de cerdo en salsa BBQ. Para compartir… o no.' },
+];
+
+const otros = [
+  { name:'Hot Dog Chandler Bing', price:'7,90€',
+    desc:'Pan Brioche artesano de Cantabria. Salchicha tipo Frankfurt, queso Cheddar rallado, cebolla Crispy y salsa Emmy.' },
+  { name:'Nachos Oh My God',      price:'16€',
+    desc:'Totopos caseros, guacamole, queso Cheddar fundido, pico de gallo, cebolla encurtida, torreznos, chilli con carne, nata agria y tajín.' },
+];
+
+/* ══════════════════════════════════════════════════
+   CIRCULAR 3D CAROUSEL
+   Model: each card sits at rotateY(i·ANGLE) translateZ(R)
+   on a ring. The TRACK rotates; cards are static.
+   Opacity fades by angular distance from the front (0°).
+═══════════════════════════════════════════════════ */
+(function () {
+  const track  = document.getElementById('cTrack');
+  const dotsEl = document.getElementById('cDots');
+  const detail = document.getElementById('burgerDetail');
+  const stage  = document.getElementById('cStage');
+
+  const N     = burgers.length;
+  const ANGLE = 360 / N;          // degrees between cards
+
+  /* Read responsive CSS vars at init time */
+  const cs = getComputedStyle(document.documentElement);
+  const R  = parseFloat(cs.getPropertyValue('--cr'));
+  const CW = parseFloat(cs.getPropertyValue('--cw'));
+  const CH = parseFloat(cs.getPropertyValue('--ch'));
+
+  let rot       = 0;    // current rendered rotation (deg)
+  let tgt       = 0;    // target rotation
+  let curIdx    = 0;    // index of the front-facing card
+  let paused    = false;
+  let pauseTimer = null;
+
+  /* ── Build ring of cards ─────────────────────── */
+  const cardEls = [];
+  burgers.forEach((b, i) => {
+    const c = document.createElement('div');
+    c.className = 'c-card';
+    c.setAttribute('role', 'button');
+    c.setAttribute('tabindex', '0');
+    c.setAttribute('aria-label', `${b.name}, ${b.price}`);
+
+    /* Fixed position on the ring — never changes */
+    Object.assign(c.style, {
+      width:       `${CW}px`,
+      height:      `${CH}px`,
+      left:        '50%',
+      top:         '50%',
+      marginLeft:  `${-CW / 2}px`,
+      marginTop:   `${-CH / 2}px`,
+      transform:   `rotateY(${i * ANGLE}deg) translateZ(${R}px)`,
+    });
+
+    c.innerHTML = `
+      <img src="${b.img}" alt="${b.name}" loading="${i < 3 ? 'eager' : 'lazy'}">
+      <div class="c-card-overlay">
+        <div class="c-card-name">${b.name}</div>
+        <div class="c-card-price">${b.price}</div>
+      </div>
+      <div class="c-card-ring"></div>
+    `;
+
+    c.addEventListener('click',   () => jumpTo(i));
+    c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') jumpTo(i); });
+    track.appendChild(c);
+    cardEls.push(c);
+  });
+
+  /* ── Build dots ──────────────────────────────── */
+  burgers.forEach((b, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('role', 'tab');
+    d.setAttribute('aria-label', b.name);
+    d.addEventListener('click', () => jumpTo(i));
+    dotsEl.appendChild(d);
+  });
+
+  /* ── Angular helpers ─────────────────────────── */
+  /* Effective angle of card i at current rotation */
+  function effAngle(i) {
+    return ((i * ANGLE + rot) % 360 + 360) % 360;
+  }
+  /* Distance in degrees from the front face (0°–180°) */
+  function distFromFront(i) {
+    const a = effAngle(i);
+    return a > 180 ? 360 - a : a;
+  }
+  /* Index of the card closest to front */
+  function frontCard() {
+    let min = Infinity, idx = 0;
+    for (let i = 0; i < N; i++) {
+      const d = distFromFront(i);
+      if (d < min) { min = d; idx = i; }
+    }
+    return idx;
+  }
+
+  /* ── Animation loop ──────────────────────────── */
+  (function tick() {
+    /* Auto-drift — slow continuous rotation */
+    if (!paused) tgt -= 0.09;
+
+    /* Smooth easing towards target */
+    rot += (tgt - rot) * 0.072;
+
+    /* Rotate the whole ring */
+    track.style.transform = `rotateY(${rot}deg)`;
+
+    /* Per-card opacity (perspective does the scale naturally) */
+    cardEls.forEach((c, i) => {
+      const dist = distFromFront(i);
+      c.style.opacity = Math.max(0.22, 1 - dist / 180).toFixed(3);
+    });
+
+    /* Detect which card is now at the front */
+    const front = frontCard();
+    if (front !== curIdx) {
+      curIdx = front;
+      updateDetail(curIdx);
+      updateDots(curIdx);
+    }
+    /* Always keep active class synced */
+    cardEls.forEach((c, i) => c.classList.toggle('active', i === curIdx));
+
+    requestAnimationFrame(tick);
+  })();
+
+  /* ── Detail panel ────────────────────────────── */
+  function updateDetail(idx) {
+    const b = burgers[idx];
+    document.getElementById('dName').textContent  = b.name;
+    document.getElementById('dSub').textContent   = b.sub;
+    document.getElementById('dDesc').textContent  = b.desc;
+    document.getElementById('dPrice').textContent = b.price;
+    const img = document.getElementById('dImg');
+    img.src = b.img; img.alt = b.name;
+    detail.classList.remove('show');
+    requestAnimationFrame(() => requestAnimationFrame(() => detail.classList.add('show')));
+  }
+
+  function updateDots(idx) {
+    dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === idx));
+  }
+
+  /* ── Navigation ──────────────────────────────── */
+  function pauseFor(ms) {
+    paused = true;
+    clearTimeout(pauseTimer);
+    pauseTimer = setTimeout(() => { paused = false; }, ms);
+  }
+
+  /* Rotate ring so item i lands at the front — shortest arc */
+  function jumpTo(i) {
+    const ideal = -(i * ANGLE);
+    let diff = ((ideal - tgt) % 360 + 360) % 360;
+    if (diff > 180) diff -= 360;
+    tgt += diff;
+    pauseFor(4500);
+  }
+
+  function next() { tgt -= ANGLE; pauseFor(4500); }
+  function prev() { tgt += ANGLE; pauseFor(4500); }
+
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft')  { prev(); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { next(); e.preventDefault(); }
+  });
+
+  /* Touch / pointer drag */
+  let dragX = 0, dragging = false;
+  stage.addEventListener('pointerdown', e => {
+    dragging = true; dragX = e.clientX;
+    stage.setPointerCapture(e.pointerId);
+    paused = true;
+  }, { passive: true });
+  stage.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    const dx = e.clientX - dragX;
+    if      (dx >  50) prev();
+    else if (dx < -50) next();
+    else               pauseFor(200);
+  });
+
+  /* Boot */
+  updateDetail(0);
+  updateDots(0);
+})();
+
+/* ══════════════════════════════════════════════════
+   RACIONES
+═══════════════════════════════════════════════════ */
+const rList = document.getElementById('racionList');
+raciones.forEach(r => {
+  rList.insertAdjacentHTML('beforeend', `
+    <div class="racion-item">
+      <div class="ri-info">
+        <div class="ri-name">${r.name}</div>
+        <div class="ri-desc">${r.desc}</div>
+      </div>
+      <div class="ri-price">${r.price}</div>
+    </div>
+  `);
+});
+
+/* ══════════════════════════════════════════════════
+   OTROS
+═══════════════════════════════════════════════════ */
+const oGrid = document.getElementById('otrosGrid');
+otros.forEach(o => {
+  oGrid.insertAdjacentHTML('beforeend', `
+    <div class="otro-card">
+      <div class="otro-name">${o.name}</div>
+      <div class="otro-desc">${o.desc}</div>
+      <div class="otro-price">${o.price}</div>
+    </div>
+  `);
+});
+
+/* ══════════════════════════════════════════════════
+   NAV SCROLL
+═══════════════════════════════════════════════════ */
+window.addEventListener('scroll',
+  () => document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 50),
+  { passive: true }
+);
+</script>
+</body>
+</html>
